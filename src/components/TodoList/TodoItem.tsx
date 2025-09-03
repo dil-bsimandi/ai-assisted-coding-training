@@ -1,7 +1,17 @@
 import React from 'react';
-import { ListItem, ListItemText, IconButton, Checkbox, Divider, Typography } from '@mui/material';
+import {
+  ListItem,
+  ListItemText,
+  IconButton,
+  Checkbox,
+  Divider,
+  Typography,
+  Chip,
+  Box,
+} from '@mui/material';
 import type { Todo } from '../../types/Todo';
 import { useTodo } from '../../hooks/useTodo';
+import { formatDueDate, isOverdue } from '../../utils/dateUtils';
 
 interface TodoItemProps {
   todo: Todo;
@@ -62,15 +72,28 @@ export const TodoItem: React.FC<TodoItemProps> = ({ todo, onEditClick }) => {
             </Typography>
           }
           secondary={
-            <Typography
-              variant="body2"
-              sx={{
-                color: 'text.secondary',
-                textDecoration: todo.completed ? 'line-through' : 'none',
-              }}
-            >
-              {todo.description}
-            </Typography>
+            <>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  textDecoration: todo.completed ? 'line-through' : 'none',
+                }}
+              >
+                {todo.description}
+              </Typography>
+              {todo.dueDate && (
+                <Box sx={{ mt: 1 }}>
+                  <Chip
+                    label={`Due: ${formatDueDate(todo.dueDate)}`}
+                    size="small"
+                    color={isOverdue(todo.dueDate, todo.completed) ? 'error' : 'default'}
+                    variant={isOverdue(todo.dueDate, todo.completed) ? 'filled' : 'outlined'}
+                    sx={{ fontSize: '0.75rem' }}
+                  />
+                </Box>
+              )}
+            </>
           }
         />
       </ListItem>

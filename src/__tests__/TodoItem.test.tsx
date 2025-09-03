@@ -100,4 +100,51 @@ describe('TodoItem Component', () => {
 
     expect(mockOnEditClick).toHaveBeenCalledWith(mockTodo);
   });
+
+  it('displays due date when present', () => {
+    const todoWithDueDate = {
+      ...mockTodo,
+      dueDate: '2024-12-25',
+    };
+
+    render(<TodoItem todo={todoWithDueDate} onEditClick={mockOnEditClick} />);
+
+    expect(screen.getByText(/Due: Dec 25, 2024/)).toBeInTheDocument();
+  });
+
+  it('does not display due date when not present', () => {
+    render(<TodoItem todo={mockTodo} onEditClick={mockOnEditClick} />);
+
+    expect(screen.queryByText(/Due:/)).not.toBeInTheDocument();
+  });
+
+  it('shows overdue styling for past due dates', () => {
+    const overdueTodo = {
+      ...mockTodo,
+      dueDate: '2020-01-01',
+      completed: false,
+    };
+
+    render(<TodoItem todo={overdueTodo} onEditClick={mockOnEditClick} />);
+
+    const dueDateChip = screen.getByText(/Due: Jan 1, 2020/);
+    expect(dueDateChip).toBeInTheDocument();
+    // The chip should have error color class for overdue items
+    expect(dueDateChip.closest('.MuiChip-colorError')).toBeInTheDocument();
+  });
+
+  it('does not show overdue styling for completed items', () => {
+    const completedOverdueTodo = {
+      ...mockTodo,
+      dueDate: '2020-01-01',
+      completed: true,
+    };
+
+    render(<TodoItem todo={completedOverdueTodo} onEditClick={mockOnEditClick} />);
+
+    const dueDateChip = screen.getByText(/Due: Jan 1, 2020/);
+    expect(dueDateChip).toBeInTheDocument();
+    // The chip should not have error color class for completed items
+    expect(dueDateChip.closest('.MuiChip-colorError')).not.toBeInTheDocument();
+  });
 });

@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Todo } from '../types/Todo';
 import { v4 as uuidv4 } from 'uuid';
 import { TodoContext } from './TodoContextType';
+import { saveTodos, loadTodos } from '../utils/sessionStorage';
 
 export const TodoProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [todos, setTodos] = useState<Todo[]>(() => loadTodos());
 
-  const addTodo = (title: string, description: string) => {
+  const addTodo = (title: string, description: string, dueDate?: string) => {
     const newTodo: Todo = {
       id: uuidv4(),
       title,
       description,
       completed: false,
       createdAt: new Date(),
+      ...(dueDate && { dueDate }), // Only add dueDate if provided
     };
     setTodos([...todos, newTodo]);
   };
@@ -28,6 +30,11 @@ export const TodoProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deleteTodo = (id: string) => {
     setTodos(todos.filter(todo => todo.id !== id));
   };
+
+  // Save todos to session storage whenever they change
+  useEffect(() => {
+    saveTodos(todos);
+  }, [todos]);
 
   return (
     <TodoContext.Provider value={{ todos, addTodo, editTodo, toggleTodoCompletion, deleteTodo }}>

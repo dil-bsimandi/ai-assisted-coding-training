@@ -10,7 +10,10 @@ import {
   FormControlLabel,
   Checkbox,
 } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { format } from 'date-fns';
 import { useTodo } from '../../hooks/useTodo';
+import { isValidDueDate } from '../../utils/dateUtils';
 // Todo type is used in the context, no need to import it directly here
 
 interface TodoModalProps {
@@ -22,6 +25,7 @@ interface TodoModalProps {
     title: string;
     description: string;
     completed: boolean;
+    dueDate?: string;
   };
 }
 
@@ -35,6 +39,7 @@ export const TodoModal: React.FC<TodoModalProps> = ({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [completed, setCompleted] = useState(false);
+  const [dueDate, setDueDate] = useState<string>('');
   const [titleError, setTitleError] = useState('');
 
   // Reset form or load values when modal opens
@@ -44,10 +49,12 @@ export const TodoModal: React.FC<TodoModalProps> = ({
         setTitle(initialValues.title);
         setDescription(initialValues.description);
         setCompleted(initialValues.completed);
+        setDueDate(initialValues.dueDate || '');
       } else {
         setTitle('');
         setDescription('');
         setCompleted(false);
+        setDueDate('');
       }
       setTitleError('');
     }
@@ -66,13 +73,16 @@ export const TodoModal: React.FC<TodoModalProps> = ({
 
     if (!validateForm()) return;
 
+    const dueDateValue = dueDate && isValidDueDate(dueDate) ? dueDate : undefined;
+
     if (mode === 'create') {
-      addTodo(title.trim(), description.trim());
+      addTodo(title.trim(), description.trim(), dueDateValue);
     } else if (mode === 'edit' && initialValues) {
       editTodo(initialValues.id, {
         title: title.trim(),
         description: description.trim(),
         completed,
+        dueDate: dueDateValue,
       });
     }
     onClose();
@@ -120,6 +130,26 @@ export const TodoModal: React.FC<TodoModalProps> = ({
                   'data-testid': 'description-input',
                 } as React.InputHTMLAttributes<HTMLInputElement>
               }
+            />
+            <DatePicker
+              label="Due Date (Optional)"
+              value={dueDate ? new Date(dueDate) : null}
+              onChange={newValue => {
+                if (newValue) {
+                  setDueDate(format(newValue, 'yyyy-MM-dd'));
+                } else {
+                  setDueDate('');
+                }
+              }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  inputProps: { 'data-testid': 'due-date-input' },
+                },
+                actionBar: {
+                  actions: ['clear', 'today'],
+                },
+              }}
             />
             {mode === 'edit' && (
               <FormControlLabel
